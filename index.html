@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Baby Yoda AR - Zoom Corregido</title>
+    <script src="https://aframe.io/releases/1.4.0/aframe.min.js"></script>
+    <script src="https://raw.githack.com/AR-js-org/AR.js/master/aframe/build/aframe-ar.js"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background: #000;
+            font-family: Arial, sans-serif;
+        }
+        .ar-header {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            color: #FFE81F;
+            padding: 10px;
+            text-align: center;
+            z-index: 1000;
+            border-bottom: 3px solid #FFE81F;
+        }
+        .tips {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: white;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.85);
+            padding: 8px;
+            border-radius: 8px;
+            width: 95%;
+            max-width: 280px;
+            font-size: 0.75rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="ar-header">
+        <h2 style="margin: 0; font-size: 1.1rem;">👶 BABY YODA - ZOOM NORMAL</h2>
+    </div>
+
+    <div class="tips">
+        📏 Mantén 50-60 cm • 💡 Buena luz • 🐢 Movimientos lentos
+    </div>
+
+    <!-- ESCENA AR CON ZOOM CORREGIDO -->
+    <a-scene 
+        embedded 
+        vr-mode-ui="enabled: false"
+        renderer="colorManagement: true;"
+        arjs="sourceType: webcam; 
+               debugUIEnabled: false;
+               detectionMode: mono;
+               maxDetectionRate: 60;
+               canvasWidth: 1280;
+               canvasHeight: 720;
+               facingMode: environment;
+               sourceHeight: 720;
+               sourceWidth: 1280;
+               displayHeight: 720;
+               displayWidth: 1280;"
+    >
+        <!-- MARCADOR HIRO -->
+        <a-marker 
+            type="pattern" 
+            preset="hiro"
+            smooth="true"
+            smoothCount="10"
+            smoothTolerance="0.01"
+            smoothThreshold="2"
+        >
+            <!-- BABY YODA -->
+            <a-entity
+                gltf-model="https://cdn.glitch.me/0e85ccdd-138a-4c35-b00c-a777e465dabd%2Fgrogu.glb?v=1643933722895"
+                scale="0.15 0.15 0.15"
+                position="0 1 0"
+                rotation="0 180 0"
+                animation="property: rotation; to: 0 360 0; loop: true; dur: 15000; easing: linear"
+                animation__float="property: position; dir: alternate; dur: 2500; loop: true; to: 0 1.2 0; easing: easeInOutSine"
+            ></a-entity>
+            
+            <!-- Luces -->
+            <a-light type="point" intensity="0.6" color="#4AFF00" position="1 2 1"></a-light>
+            <a-light type="ambient" intensity="0.4"></a-light>
+        </a-marker>
+
+        <!-- CÁMARA CON ZOOM NORMAL -->
+        <a-entity 
+            camera="fov: 60; zoom: 1;"
+            position="0 0 0"
+            wasd-controls="enabled: false"
+            look-controls="enabled: false"
+        ></a-entity>
+    </a-scene>
+
+    <script>
+        // CORRECCIÓN MANUAL DEL ZOOM
+        document.addEventListener('DOMContentLoaded', function() {
+            // Esperar a que AR.js cargue
+            setTimeout(function() {
+                const camera = document.querySelector('[camera]');
+                if (camera) {
+                    // FORZAR parámetros de cámara normales
+                    camera.setAttribute('camera', 'fov', 60);
+                    camera.setAttribute('camera', 'zoom', 1);
+                    camera.setAttribute('camera', 'far', 10000);
+                    console.log('✅ Zoom corregido manualmente');
+                }
+                
+                // Forzar tamaño de video
+                const arToolkitContext = document.querySelector('a-scene').components['arjs']._arToolkitContext;
+                if (arToolkitContext) {
+                    arToolkitContext.parameters.cameraParameters.videoWidth = 1280;
+                    arToolkitContext.parameters.cameraParameters.videoHeight = 720;
+                }
+            }, 2000);
+            
+            // Prevenir sueño de pantalla
+            if ('wakeLock' in navigator) {
+                navigator.wakeLock.request('screen').catch(() => {});
+            }
+        });
+    </script>
+
+    <!-- Botón de reinicio -->
+    <button onclick="window.location.reload()" style="position: absolute; top: 45px; right: 10px; background: #FFE81F; color: #000; border: none; padding: 5px 10px; border-radius: 5px; font-size: 0.7rem; z-index: 1000;">
+        🔄 Reiniciar
+    </button>
+</body>
+</html>
